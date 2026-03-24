@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace backend.Models;
 
+// Mirrors the Books table in Bookstore.sqlite — all fields are required
 public class Book
 {
     [Key]

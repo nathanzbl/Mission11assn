@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 
+// Shape of a single book from the API
 interface Book {
   bookID: number;
   title: string;
@@ -12,6 +13,7 @@ interface Book {
   price: number;
 }
 
+// Full response envelope from GET /api/books
 interface BooksResponse {
   books: Book[];
   totalCount: number;
@@ -26,6 +28,7 @@ function BookList() {
   const [pageSize, setPageSize] = useState(5);
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc');
 
+  // Re-fetch whenever page, page size, or sort order changes
   useEffect(() => {
     fetch(
       `http://localhost:5000/api/books?pageNum=${pageNum}&pageSize=${pageSize}&sortOrder=${sortOrder}`
@@ -35,11 +38,13 @@ function BookList() {
       .catch((err) => console.error('Failed to fetch books:', err));
   }, [pageNum, pageSize, sortOrder]);
 
+  // Changing page size resets back to page 1 so we don't land on a non-existent page
   const handlePageSizeChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     setPageSize(Number(e.target.value));
     setPageNum(1);
   };
 
+  // Toggle between ascending and descending title sort
   const handleSortToggle = () => {
     setSortOrder((prev) => (prev === 'asc' ? 'desc' : 'asc'));
     setPageNum(1);
@@ -51,7 +56,7 @@ function BookList() {
     <div className="container my-4">
       <h1 className="mb-4">Bookstore</h1>
 
-      {/* Controls */}
+      {/* Controls: sort button, page size picker, and running count */}
       <div className="d-flex align-items-center gap-3 mb-3">
         <button className="btn btn-outline-secondary btn-sm" onClick={handleSortToggle}>
           Sort by Title {sortOrder === 'asc' ? '▲' : '▼'}
@@ -78,7 +83,7 @@ function BookList() {
         </span>
       </div>
 
-      {/* Table */}
+      {/* Book table */}
       <div className="table-responsive">
         <table className="table table-striped table-bordered table-hover align-middle">
           <thead className="table-dark">
@@ -110,7 +115,7 @@ function BookList() {
         </table>
       </div>
 
-      {/* Pagination */}
+      {/* Pagination controls — generates a button for each page */}
       <nav>
         <ul className="pagination justify-content-center">
           <li className={`page-item ${pageNum === 1 ? 'disabled' : ''}`}>

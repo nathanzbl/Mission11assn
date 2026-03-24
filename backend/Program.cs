@@ -4,9 +4,11 @@ using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Hook up the SQLite database using the connection string from appsettings.json
 builder.Services.AddDbContext<BookstoreContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("BookstoreConnection")));
 
+// Allow the React dev server to call this API
 builder.Services.AddCors(options =>
 {
     options.AddDefaultPolicy(policy =>
@@ -21,6 +23,8 @@ var app = builder.Build();
 
 app.UseCors();
 
+// GET /api/books — returns a paginated, sorted slice of the books table
+// Query params: pageNum (default 1), pageSize (default 5), sortOrder ("asc" | "desc")
 app.MapGet("/api/books", async (
     BookstoreContext db,
     int pageNum = 1,
@@ -29,12 +33,14 @@ app.MapGet("/api/books", async (
 {
     var query = db.Books.AsQueryable();
 
+    // Sort by title in whichever direction was requested
     query = sortOrder == "desc"
         ? query.OrderByDescending(b => b.Title)
         : query.OrderBy(b => b.Title);
 
     var totalCount = await query.CountAsync();
 
+    // Skip past previous pages, then grab just this page's worth of books
     var books = await query
         .Skip((pageNum - 1) * pageSize)
         .Take(pageSize)
