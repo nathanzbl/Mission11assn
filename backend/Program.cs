@@ -23,15 +23,22 @@ var app = builder.Build();
 
 app.UseCors();
 
-// GET /api/books — returns a paginated, sorted slice of the books table
-// Query params: pageNum (default 1), pageSize (default 5), sortOrder ("asc" | "desc")
+// GET /api/books — returns a paginated, sorted, optionally category-filtered slice of the books table
+// Query params: pageNum (default 1), pageSize (default 5), sortOrder ("asc" | "desc"), category (optional)
 app.MapGet("/api/books", async (
     BookstoreContext db,
     int pageNum = 1,
     int pageSize = 5,
-    string sortOrder = "asc") =>
+    string sortOrder = "asc",
+    string? category = null) =>
 {
     var query = db.Books.AsQueryable();
+
+    // Filter by category if one was provided
+    if (!string.IsNullOrEmpty(category))
+    {
+        query = query.Where(b => b.Category == category);
+    }
 
     // Sort by title in whichever direction was requested
     query = sortOrder == "desc"
@@ -54,6 +61,18 @@ app.MapGet("/api/books", async (
         pageSize,
         totalPages = (int)Math.Ceiling((double)totalCount / pageSize)
     });
+});
+
+// GET /api/books/categories — returns a distinct list of all categories
+app.MapGet("/api/books/categories", async (BookstoreContext db) =>
+{
+    var categories = await db.Books
+        .Select(b => b.Category)
+        .Distinct()
+        .OrderBy(c => c)
+        .ToListAsync();
+
+    return Results.Ok(categories);
 });
 
 app.Run();
